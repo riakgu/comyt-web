@@ -1,65 +1,326 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { GitCommit, Copy, Check, Terminal, AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import type { CommitFormState, GenerateCommitResponse } from "@/lib/types";
+import { generateCommit, ApiError } from "@/lib/api";
+
+const initialState: CommitFormState = {
+  diff: "",
+  format: "conventional",
+  language: "en",
+  commit_strategy: "single",
+  split_strategy: "auto",
+  generate_git_command: false,
+};
 
 export default function Home() {
+  const [form, setForm] = useState<CommitFormState>(initialState);
+  const [result, setResult] = useState<GenerateCommitResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleGenerate = async () => {
+    setLoading(true);
+    setResult(null);
+    setError(null);
+
+    try {
+      const response = await generateCommit({
+        diff: form.diff,
+        options: {
+          format: form.format,
+          language: form.language,
+          commit_strategy: form.commit_strategy,
+          split_strategy: form.split_strategy,
+          generate_git_command: form.generate_git_command,
+        },
+      });
+      setResult(response);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError("An unexpected error occurred.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const copyToClipboard = (text: string, id: string) => {
+    navigator.clipboard.writeText(text);
+    setCopied(id);
+    setTimeout(() => setCopied(null), 2000);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="min-h-screen bg-background">
+      <div className="mx-auto max-w-3xl px-4 py-16">
+        <header className="mb-8 text-center">
+          <h1 className="mb-2 text-4xl font-bold">Comyt</h1>
+          <p className="text-muted-foreground">
+            AI-powered Git commit message generator
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        </header>
+
+        <Card className="mb-6">
+          <CardContent className="pt-6">
+            <div className="mb-6">
+              <Label htmlFor="diff" className="mb-2 block">Git Diff</Label>
+              <Textarea
+                id="diff"
+                value={form.diff}
+                onChange={(e) => setForm({ ...form, diff: e.target.value })}
+                placeholder="Paste your git diff here..."
+                className="h-48 font-mono text-sm"
+              />
+              <p className="mt-2 text-xs text-muted-foreground">
+                Run <code className="rounded bg-muted px-1 py-0.5 font-mono">git diff &gt; diff.txt</code> or{" "}
+                <code className="rounded bg-muted px-1 py-0.5 font-mono">git diff --staged &gt; diff.txt</code> then copy the file contents.
+              </p>
+            </div>
+
+            <div className="mb-6">
+              <Label className="mb-2 block text-muted-foreground">Options</Label>
+              <div className="grid gap-4 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="space-y-2">
+                  <Label>Format</Label>
+                  <Select value={form.format} onValueChange={(v) => setForm({ ...form, format: v as "conventional" | "free" })}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="conventional">Conventional</SelectItem>
+                      <SelectItem value="free">Free Form</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Language</Label>
+                  <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v as "en" | "id" })}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="en">English</SelectItem>
+                      <SelectItem value="id">Indonesian</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Commit Strategy</Label>
+                  <Select value={form.commit_strategy} onValueChange={(v) => setForm({ ...form, commit_strategy: v as "single" | "split" })}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="single">Single Commit</SelectItem>
+                      <SelectItem value="split">Split Commits</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {form.commit_strategy === "split" && (
+                  <div className="space-y-2">
+                    <Label>Split Strategy</Label>
+                    <Select value={form.split_strategy} onValueChange={(v) => setForm({ ...form, split_strategy: v as "auto" | "by_file" | "by_type" })}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="auto">Auto</SelectItem>
+                        <SelectItem value="by_file">By File</SelectItem>
+                        <SelectItem value="by_type">By Type</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-3">
+                  <Switch
+                    id="git-command"
+                    checked={form.generate_git_command}
+                    onCheckedChange={(checked) => setForm({ ...form, generate_git_command: checked })}
+                  />
+                  <Label htmlFor="git-command">Generate Git Commands</Label>
+                </div>
+              </div>
+            </div>
+
+            <Button
+              onClick={handleGenerate}
+              disabled={!form.diff.trim() || loading}
+              className="w-full"
+              size="lg"
+            >
+              {loading ? (
+                <>
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <GitCommit className="h-4 w-4" />
+                  Generate Commit Message
+                </>
+              )}
+            </Button>
+
+            {error && (
+              <div className="mt-4 rounded-md border border-destructive p-4">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
+                  <p className="text-sm text-destructive whitespace-pre-wrap">{error}</p>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {result && result.data.mode === "single" && (() => {
+          const singleData = result.data;
+          return (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <GitCommit className="h-5 w-5" />
+                  Generated Commit
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="group relative rounded-lg border p-4 pr-12">
+                  <div className="mb-2 flex items-center gap-2">
+                    <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium">
+                      {singleData.commit.type}
+                    </span>
+                    {singleData.commit.scope && (
+                      <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium">
+                        {singleData.commit.scope}
+                      </span>
+                    )}
+                    <span className="text-xs text-muted-foreground">
+                      {Math.round(singleData.commit.confidence * 100)}%
+                    </span>
+                  </div>
+                  <p className="font-mono">{singleData.commit.message}</p>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => copyToClipboard(singleData.commit.message, "message")}
+                    className="absolute right-2 top-2 opacity-0 group-hover:opacity-100"
+                  >
+                    {copied === "message" ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+                  </Button>
+                </div>
+
+                {singleData.git_commands && (
+                  <div className="group relative rounded-lg border p-4">
+                    <div className="mb-2 flex items-center gap-2 text-sm text-muted-foreground">
+                      <Terminal className="h-4 w-4" />
+                      Git Commands
+                    </div>
+                    <div className="space-y-1 font-mono text-sm">
+                      {singleData.git_commands.map((cmd, i) => (
+                        <div key={i} className="flex items-center gap-2">
+                          <span className="text-muted-foreground select-none">$</span>
+                          {cmd}
+                        </div>
+                      ))}
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => copyToClipboard(singleData.git_commands!.join("\n"), "commands")}
+                      className="absolute right-2 top-2 opacity-0 group-hover:opacity-100"
+                    >
+                      {copied === "commands" ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })()}
+
+        {result && result.data.mode === "split" && (
+          <div className="space-y-4">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <GitCommit className="h-5 w-5" />
+              Generated Commits ({result.data.commits.length})
+            </h2>
+            {result.data.commits.map((item, index) => (
+              <Card key={index}>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm">
+                    Commit {index + 1}
+                  </CardTitle>
+                  <p className="text-xs text-muted-foreground">
+                    Files: {item.files.join(", ")}
+                  </p>
+                </CardHeader>
+                <CardContent>
+                  <div className="group relative rounded-md border p-3 pr-12">
+                    <div className="mb-1 flex items-center gap-2 text-xs">
+                      <span className="rounded bg-primary/10 px-1.5 py-0.5 font-medium">
+                        {item.commit.type}
+                      </span>
+                      {item.commit.scope && (
+                        <span className="rounded bg-secondary px-1.5 py-0.5">
+                          {item.commit.scope}
+                        </span>
+                      )}
+                      <span className="text-muted-foreground">
+                        {Math.round(item.commit.confidence * 100)}%
+                      </span>
+                    </div>
+                    <p className="font-mono text-sm">{item.commit.message}</p>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => copyToClipboard(item.commit.message, `msg-${index}`)}
+                      className="absolute right-1 top-1 h-7 w-7 opacity-0 group-hover:opacity-100"
+                    >
+                      {copied === `msg-${index}` ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
+                    </Button>
+                  </div>
+
+                  {item.git_commands && (
+                    <div className="group relative mt-2 rounded-md border p-3">
+                      <div className="mb-1 flex items-center gap-1 text-xs text-muted-foreground">
+                        <Terminal className="h-3 w-3" />
+                        Git Commands
+                      </div>
+                      <div className="space-y-0.5 font-mono text-sm">
+                        {item.git_commands.map((cmd, i) => (
+                          <div key={i}><span className="select-none">$ </span>{cmd}</div>
+                        ))}
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => copyToClipboard(item.git_commands!.join("\n"), `cmd-${index}`)}
+                        className="absolute right-1 top-1 h-7 w-7 opacity-0 group-hover:opacity-100"
+                      >
+                        {copied === `cmd-${index}` ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
