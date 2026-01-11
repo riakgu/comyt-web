@@ -4,16 +4,18 @@ export interface CommitContext {
   notes?: string;
 }
 
+export interface CommitOptions {
+  format?: "conventional" | "free";
+  language?: "en" | "id";
+  commit_strategy?: "single" | "split";
+  split_strategy?: "auto" | "by_file" | "by_type";
+  generate_git_command?: boolean;
+}
+
 export interface GenerateCommitRequest {
   diff: string;
   context?: CommitContext;
-  options?: {
-    format?: "conventional" | "free";
-    language?: "en" | "id";
-    commit_strategy?: "single" | "split";
-    split_strategy?: "auto" | "by_file" | "by_type";
-    generate_git_command?: boolean;
-  };
+  options?: CommitOptions;
 }
 
 export interface CommitInfo {
@@ -57,11 +59,7 @@ export interface CommitFormState {
     log: string;
     notes: string;
   };
-  format: "conventional" | "free";
-  language: "en" | "id";
-  commit_strategy: "single" | "split";
-  split_strategy: "auto" | "by_file" | "by_type";
-  generate_git_command: boolean;
+  options: Required<CommitOptions>;
 }
 
 export interface ValidationErrorResponse {

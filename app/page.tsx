@@ -19,11 +19,13 @@ const initialState: CommitFormState = {
     log: "",
     notes: "",
   },
-  format: "conventional",
-  language: "en",
-  commit_strategy: "single",
-  split_strategy: "auto",
-  generate_git_command: false,
+  options: {
+    format: "conventional",
+    language: "en",
+    commit_strategy: "single",
+    split_strategy: "auto",
+    generate_git_command: false,
+  },
 };
 
 export default function Home() {
@@ -51,13 +53,7 @@ export default function Home() {
       const response = await generateCommit({
         diff: form.diff,
         context,
-        options: {
-          format: form.format,
-          language: form.language,
-          commit_strategy: form.commit_strategy,
-          split_strategy: form.split_strategy,
-          generate_git_command: form.generate_git_command,
-        },
+        options: form.options,
       });
       setResult(response);
     } catch (err) {
@@ -148,7 +144,7 @@ export default function Home() {
               <div className="grid gap-4 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div className="space-y-2">
                   <Label>Format</Label>
-                  <Select value={form.format} onValueChange={(v) => setForm({ ...form, format: v as "conventional" | "free" })}>
+                  <Select value={form.options.format} onValueChange={(v) => setForm({ ...form, options: { ...form.options, format: v as "conventional" | "free" } })}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -161,7 +157,7 @@ export default function Home() {
 
                 <div className="space-y-2">
                   <Label>Language</Label>
-                  <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v as "en" | "id" })}>
+                  <Select value={form.options.language} onValueChange={(v) => setForm({ ...form, options: { ...form.options, language: v as "en" | "id" } })}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -174,7 +170,7 @@ export default function Home() {
 
                 <div className="space-y-2">
                   <Label>Commit Strategy</Label>
-                  <Select value={form.commit_strategy} onValueChange={(v) => setForm({ ...form, commit_strategy: v as "single" | "split" })}>
+                  <Select value={form.options.commit_strategy} onValueChange={(v) => setForm({ ...form, options: { ...form.options, commit_strategy: v as "single" | "split" } })}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -185,10 +181,10 @@ export default function Home() {
                   </Select>
                 </div>
 
-                {form.commit_strategy === "split" && (
+                {form.options.commit_strategy === "split" && (
                   <div className="space-y-2">
                     <Label>Split Strategy</Label>
-                    <Select value={form.split_strategy} onValueChange={(v) => setForm({ ...form, split_strategy: v as "auto" | "by_file" | "by_type" })}>
+                    <Select value={form.options.split_strategy} onValueChange={(v) => setForm({ ...form, options: { ...form.options, split_strategy: v as "auto" | "by_file" | "by_type" } })}>
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
@@ -204,8 +200,8 @@ export default function Home() {
                 <div className="flex items-center gap-3">
                   <Switch
                     id="git-command"
-                    checked={form.generate_git_command}
-                    onCheckedChange={(checked) => setForm({ ...form, generate_git_command: checked })}
+                    checked={form.options.generate_git_command}
+                    onCheckedChange={(checked) => setForm({ ...form, options: { ...form.options, generate_git_command: checked } })}
                   />
                   <Label htmlFor="git-command">Generate Git Commands</Label>
                 </div>
