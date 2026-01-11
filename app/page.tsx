@@ -84,7 +84,7 @@ export default function Home() {
         </header>
 
         <Card className="mb-6">
-          <CardContent className="pt-6">
+          <CardContent className="py-6">
             <div className="mb-6">
               <Label htmlFor="diff" className="mb-2 block">Git Diff</Label>
               <Textarea
@@ -96,7 +96,7 @@ export default function Home() {
               />
               <p className="mt-2 text-xs text-muted-foreground">
                 Run <code className="rounded bg-muted px-1 py-0.5 font-mono">git diff &gt; diff.txt</code> or{" "}
-                <code className="rounded bg-muted px-1 py-0.5 font-mono">git diff --staged &gt; diff.txt</code> then copy the file contents.
+                <code className="rounded bg-muted px-1 py-0.5 font-mono">git diff --staged &gt; diff.txt</code>
               </p>
             </div>
 
@@ -112,9 +112,12 @@ export default function Home() {
                     id="status"
                     value={form.context.status}
                     onChange={(e) => setForm({ ...form, context: { ...form.context, status: e.target.value } })}
-                    placeholder="Paste output of: git status --short"
+                    placeholder="Paste your git status here..."
                     className="h-24 font-mono text-sm"
                   />
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Run <code className="rounded bg-muted px-1 py-0.5 font-mono">git status --short &gt; status.txt</code>
+                  </p>
                 </div>
                 <div>
                   <Label htmlFor="log" className="mb-2 block">Git Log</Label>
@@ -122,9 +125,12 @@ export default function Home() {
                     id="log"
                     value={form.context.log}
                     onChange={(e) => setForm({ ...form, context: { ...form.context, log: e.target.value } })}
-                    placeholder="Paste output of: git log --oneline -5"
+                    placeholder="Paste your git log here..."
                     className="h-24 font-mono text-sm"
                   />
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Run <code className="rounded bg-muted px-1 py-0.5 font-mono">git log --oneline -10 &gt; log.txt</code>
+                  </p>
                 </div>
                 <div>
                   <Label htmlFor="notes" className="mb-2 block">Notes</Label>
@@ -140,7 +146,7 @@ export default function Home() {
             </Collapsible>
 
             <div className="mb-6">
-              <Label className="mb-2 block text-muted-foreground">Options</Label>
+              <Label className="mb-2 block">Options</Label>
               <div className="grid gap-4 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div className="space-y-2">
                   <Label>Format</Label>
