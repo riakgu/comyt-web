@@ -24,7 +24,7 @@ const initialState: CommitFormState = {
     language: "en",
     commit_strategy: "single",
     split_strategy: "auto",
-    generate_git_command: false,
+    generate_git_command: true,
     include_body: false,
   },
 };
@@ -36,6 +36,7 @@ export default function Home() {
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showContext, setShowContext] = useState(false);
+  const [showOptions, setShowOptions] = useState(true);
 
   const handleGenerate = async () => {
     setLoading(true);
@@ -102,9 +103,9 @@ export default function Home() {
             </div>
 
             <Collapsible open={showContext} onOpenChange={setShowContext} className="mb-6">
-              <CollapsibleTrigger className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+              <CollapsibleTrigger className="flex items-center gap-2 text-sm font-medium hover:text-muted-foreground">
                 <ChevronDown className={`h-4 w-4 transition-transform ${showContext ? "rotate-180" : ""}`} />
-                Additional Context (optional)
+                Additional Context
               </CollapsibleTrigger>
               <CollapsibleContent className="mt-4 space-y-4">
                 <div>
@@ -146,83 +147,88 @@ export default function Home() {
               </CollapsibleContent>
             </Collapsible>
 
-            <div className="mb-6">
-              <Label className="mb-2 block">Options</Label>
-              <div className="grid gap-4 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-3">
-                <div className="space-y-2">
-                  <Label>Format</Label>
-                  <Select value={form.options.format} onValueChange={(v) => setForm({ ...form, options: { ...form.options, format: v as "conventional" | "free" } })}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="conventional">Conventional</SelectItem>
-                      <SelectItem value="free">Free Form</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label>Language</Label>
-                  <Select value={form.options.language} onValueChange={(v) => setForm({ ...form, options: { ...form.options, language: v as "en" | "id" } })}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="en">English</SelectItem>
-                      <SelectItem value="id">Indonesian</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label>Commit Strategy</Label>
-                  <Select value={form.options.commit_strategy} onValueChange={(v) => setForm({ ...form, options: { ...form.options, commit_strategy: v as "single" | "split" } })}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="single">Single Commit</SelectItem>
-                      <SelectItem value="split">Split Commits</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {form.options.commit_strategy === "split" && (
+            <Collapsible open={showOptions} onOpenChange={setShowOptions} className="mb-6">
+              <CollapsibleTrigger className="flex items-center gap-2 text-sm font-medium hover:text-muted-foreground">
+                <ChevronDown className={`h-4 w-4 transition-transform ${showOptions ? "rotate-180" : ""}`} />
+                Options
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-4">
+                <div className="grid gap-4 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-3">
                   <div className="space-y-2">
-                    <Label>Split Strategy</Label>
-                    <Select value={form.options.split_strategy} onValueChange={(v) => setForm({ ...form, options: { ...form.options, split_strategy: v as "auto" | "by_file" | "by_type" } })}>
+                    <Label>Format</Label>
+                    <Select value={form.options.format} onValueChange={(v) => setForm({ ...form, options: { ...form.options, format: v as "conventional" | "free" } })}>
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="auto">Auto</SelectItem>
-                        <SelectItem value="by_file">By File</SelectItem>
-                        <SelectItem value="by_type">By Type</SelectItem>
+                        <SelectItem value="conventional">Conventional</SelectItem>
+                        <SelectItem value="free">Free Form</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
-                )}
 
-                <div className="flex items-center gap-3">
-                  <Switch
-                    id="git-command"
-                    checked={form.options.generate_git_command}
-                    onCheckedChange={(checked) => setForm({ ...form, options: { ...form.options, generate_git_command: checked } })}
-                  />
-                  <Label htmlFor="git-command">Generate Git Commands</Label>
-                </div>
+                  <div className="space-y-2">
+                    <Label>Language</Label>
+                    <Select value={form.options.language} onValueChange={(v) => setForm({ ...form, options: { ...form.options, language: v as "en" | "id" } })}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="en">English</SelectItem>
+                        <SelectItem value="id">Indonesian</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-                <div className="flex items-center gap-3">
-                  <Switch
-                    id="include-body"
-                    checked={form.options.include_body}
-                    onCheckedChange={(checked) => setForm({ ...form, options: { ...form.options, include_body: checked } })}
-                  />
-                  <Label htmlFor="include-body">Include Body</Label>
+                  <div className="space-y-2">
+                    <Label>Commit Strategy</Label>
+                    <Select value={form.options.commit_strategy} onValueChange={(v) => setForm({ ...form, options: { ...form.options, commit_strategy: v as "single" | "split" } })}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="single">Single Commit</SelectItem>
+                        <SelectItem value="split">Split Commits</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {form.options.commit_strategy === "split" && (
+                    <div className="space-y-2">
+                      <Label>Split Strategy</Label>
+                      <Select value={form.options.split_strategy} onValueChange={(v) => setForm({ ...form, options: { ...form.options, split_strategy: v as "auto" | "by_file" | "by_type" } })}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="auto">Auto</SelectItem>
+                          <SelectItem value="by_file">By File</SelectItem>
+                          <SelectItem value="by_type">By Type</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-3">
+                    <Switch
+                      id="git-command"
+                      checked={form.options.generate_git_command}
+                      onCheckedChange={(checked) => setForm({ ...form, options: { ...form.options, generate_git_command: checked } })}
+                    />
+                    <Label htmlFor="git-command">Generate Git Commands</Label>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <Switch
+                      id="include-body"
+                      checked={form.options.include_body}
+                      onCheckedChange={(checked) => setForm({ ...form, options: { ...form.options, include_body: checked } })}
+                    />
+                    <Label htmlFor="include-body">Include Body</Label>
+                  </div>
                 </div>
-              </div>
-            </div>
+              </CollapsibleContent>
+            </Collapsible>
 
             <Button
               onClick={handleGenerate}
