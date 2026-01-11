@@ -1,5 +1,12 @@
+export interface CommitContext {
+  status?: string;
+  log?: string;
+  notes?: string;
+}
+
 export interface GenerateCommitRequest {
   diff: string;
+  context?: CommitContext;
   options?: {
     format?: "conventional" | "free";
     language?: "en" | "id";
@@ -45,6 +52,11 @@ export type GenerateCommitResponse = SingleCommitResponse | SplitCommitResponse;
 
 export interface CommitFormState {
   diff: string;
+  context: {
+    status: string;
+    log: string;
+    notes: string;
+  };
   format: "conventional" | "free";
   language: "en" | "id";
   commit_strategy: "single" | "split";

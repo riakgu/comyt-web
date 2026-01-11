@@ -1,18 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { GitCommit, Copy, Check, Terminal, AlertCircle } from "lucide-react";
+import { GitCommit, Copy, Check, Terminal, AlertCircle, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { CommitFormState, GenerateCommitResponse } from "@/lib/types";
 import { generateCommit, ApiError } from "@/lib/api";
 
 const initialState: CommitFormState = {
   diff: "",
+  context: {
+    status: "",
+    log: "",
+    notes: "",
+  },
   format: "conventional",
   language: "en",
   commit_strategy: "single",
@@ -26,6 +32,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showContext, setShowContext] = useState(false);
 
   const handleGenerate = async () => {
     setLoading(true);
@@ -33,8 +40,17 @@ export default function Home() {
     setError(null);
 
     try {
+      const context = (form.context.status || form.context.log || form.context.notes)
+        ? {
+          status: form.context.status || undefined,
+          log: form.context.log || undefined,
+          notes: form.context.notes || undefined,
+        }
+        : undefined;
+
       const response = await generateCommit({
         diff: form.diff,
+        context,
         options: {
           format: form.format,
           language: form.language,
@@ -87,6 +103,45 @@ export default function Home() {
                 <code className="rounded bg-muted px-1 py-0.5 font-mono">git diff --staged &gt; diff.txt</code> then copy the file contents.
               </p>
             </div>
+
+            <Collapsible open={showContext} onOpenChange={setShowContext} className="mb-6">
+              <CollapsibleTrigger className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+                <ChevronDown className={`h-4 w-4 transition-transform ${showContext ? "rotate-180" : ""}`} />
+                Additional Context (optional)
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-4 space-y-4">
+                <div>
+                  <Label htmlFor="status" className="mb-2 block">Git Status</Label>
+                  <Textarea
+                    id="status"
+                    value={form.context.status}
+                    onChange={(e) => setForm({ ...form, context: { ...form.context, status: e.target.value } })}
+                    placeholder="Paste output of: git status --short"
+                    className="h-24 font-mono text-sm"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="log" className="mb-2 block">Git Log</Label>
+                  <Textarea
+                    id="log"
+                    value={form.context.log}
+                    onChange={(e) => setForm({ ...form, context: { ...form.context, log: e.target.value } })}
+                    placeholder="Paste output of: git log --oneline -5"
+                    className="h-24 font-mono text-sm"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="notes" className="mb-2 block">Notes</Label>
+                  <Textarea
+                    id="notes"
+                    value={form.context.notes}
+                    onChange={(e) => setForm({ ...form, context: { ...form.context, notes: e.target.value } })}
+                    placeholder="Any additional context for the AI..."
+                    className="h-20 text-sm"
+                  />
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
 
             <div className="mb-6">
               <Label className="mb-2 block text-muted-foreground">Options</Label>
