@@ -10,6 +10,7 @@ export interface CommitOptions {
   commit_strategy?: "single" | "split";
   split_strategy?: "auto" | "by_file" | "by_type";
   generate_git_command?: boolean;
+  include_body?: boolean;
 }
 
 export interface GenerateCommitRequest {
@@ -20,6 +21,7 @@ export interface GenerateCommitRequest {
 
 export interface CommitInfo {
   message: string;
+  body?: string;
   type: string;
   scope: string | null;
   confidence: number;

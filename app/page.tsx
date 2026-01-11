@@ -25,6 +25,7 @@ const initialState: CommitFormState = {
     commit_strategy: "single",
     split_strategy: "auto",
     generate_git_command: false,
+    include_body: false,
   },
 };
 
@@ -211,6 +212,15 @@ export default function Home() {
                   />
                   <Label htmlFor="git-command">Generate Git Commands</Label>
                 </div>
+
+                <div className="flex items-center gap-3">
+                  <Switch
+                    id="include-body"
+                    checked={form.options.include_body}
+                    onCheckedChange={(checked) => setForm({ ...form, options: { ...form.options, include_body: checked } })}
+                  />
+                  <Label htmlFor="include-body">Include Body</Label>
+                </div>
               </div>
             </div>
 
@@ -255,26 +265,40 @@ export default function Home() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="group relative rounded-lg border p-4 pr-12">
-                  <div className="mb-2 flex items-center gap-2">
-                    <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium">
-                      {singleData.commit.type}
-                    </span>
-                    {singleData.commit.scope && (
-                      <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium">
-                        {singleData.commit.scope}
+                <div className="group relative rounded-lg border p-4">
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium">
+                        {singleData.commit.type}
                       </span>
-                    )}
+                      {singleData.commit.scope && (
+                        <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium">
+                          {singleData.commit.scope}
+                        </span>
+                      )}
+                    </div>
                     <span className="text-xs text-muted-foreground">
-                      {Math.round(singleData.commit.confidence * 100)}%
+                      {Math.round(singleData.commit.confidence * 100)}% confidence
                     </span>
                   </div>
-                  <p className="font-mono">{singleData.commit.message}</p>
+                  <div className="border-t pt-3">
+                    <p className="font-mono text-sm">{singleData.commit.message}</p>
+                    {singleData.commit.body && (
+                      <p className="mt-3 text-sm text-muted-foreground whitespace-pre-wrap border-l-2 border-muted pl-3">
+                        {singleData.commit.body}
+                      </p>
+                    )}
+                  </div>
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => copyToClipboard(singleData.commit.message, "message")}
-                    className="absolute right-2 top-2 opacity-0 group-hover:opacity-100"
+                    onClick={() => copyToClipboard(
+                      singleData.commit.body
+                        ? `${singleData.commit.message}\n\n${singleData.commit.body}`
+                        : singleData.commit.message,
+                      "message"
+                    )}
+                    className="absolute right-2 bottom-2 opacity-0 group-hover:opacity-100"
                   >
                     {copied === "message" ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
                   </Button>
@@ -341,6 +365,9 @@ export default function Home() {
                       </span>
                     </div>
                     <p className="font-mono text-sm">{item.commit.message}</p>
+                    {item.commit.body && (
+                      <p className="mt-1 text-xs text-muted-foreground whitespace-pre-wrap">{item.commit.body}</p>
+                    )}
                     <Button
                       variant="ghost"
                       size="icon"
